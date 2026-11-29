@@ -242,12 +242,16 @@ async function placeInlineMenu(gd: any, Plotly: any, menu: InlineMenu) {
 }
 
 // Map traces aren't in Plotly's basic build (bar, scatter, pie); the geo build has them but no bar charts,
-// so each figure loads whichever build can draw it.
+// and tables are only in the full build (much bigger), so each figure loads the smallest build that can draw it.
 const mapTraces = new Set(['choropleth', 'scattergeo']);
+const hasTrace = (figure: PlotlyFigure, types: Set<string>) =>
+	figure.data.some((trace: Record<string, any>) => types.has(trace.type));
 const loadPlotly = (figure: PlotlyFigure) =>
-	figure.data.some((trace: Record<string, any>) => mapTraces.has(trace.type))
-		? import('plotly.js-geo-dist-min')
-		: import('plotly.js-basic-dist-min');
+	hasTrace(figure, new Set(['table']))
+		? import('plotly.js-dist-min')
+		: hasTrace(figure, mapTraces)
+			? import('plotly.js-geo-dist-min')
+			: import('plotly.js-basic-dist-min');
 
 /** Renders a Plotly figure as it was designed in the notebook.
     Plotly is only downloaded once a chart is about to appear, and only once per page. */

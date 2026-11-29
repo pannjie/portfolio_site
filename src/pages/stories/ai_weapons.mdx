@@ -10,6 +10,10 @@ hero: ai_weapons/hero-poster.jpg
 heroAlt: Stills from a promotional video, including a man reaching into a medicine cabinet, a hooded figure carrying a RECON bag and a pile of press cameras with eyes
 ---
 
+import Figure from '../../components/story/Figure.astro';
+import PlotlyChart from '../../components/story/PlotlyChart.tsx';
+import fundsTable from '../../data/ai_weapons/table.json';
+
 Last month, Pope Leo XIV [urged governments](https://www.vatican.va/content/leo-xiv/en/speeches/2026/october/documents/20261030-incontro-pav.html) to take "concrete steps toward banning lethal autonomous weapons" and warned that decisions affecting human life must remain subject to "effective, informed and responsible human oversight."
 
 The pontiff was unequivocal: Artificial intelligence, he argued, must be "disarmed."
@@ -21,6 +25,13 @@ The USCCB will "not invest in companies that design, develop or manufacture AI t
 Applying those guidelines may prove tricky, as companies are not always transparent about how their technology is actually used.
 
 An examination of U.S. Securities and Exchange Commission filings and investment disclosures reveals that at least six Catholic-branded exchange-traded and mutual funds hold shares in Palantir Technologies, the American software company whose Gotham platform advertises an "AI-powered kill chain."
+
+{/* Rows wrap onto more lines as the table narrows, so its height grows with it (cqw = 1% of the figure's width) */}
+<Figure size="medium">
+	<div style={{ containerType: 'inline-size' }}>
+		<PlotlyChart client:visible figure={fundsTable} height="max(300px, calc(660px - 39cqw))" margin={{ l: 0, r: 0, t: 0, b: 0 }} label="Table of Catholic-branded funds holding Palantir shares, with each fund's series ID and the value of its holding" />
+	</div>
+</Figure>
 
 At the time of writing, those funds held approximately $14 million in Palantir shares, based on their latest available reporting dates. Some of the actively-managed funds have [more than doubled the stake in Palantir](https://www.sec.gov/ix?doc=/Archives/edgar/data/0001627853/000139834426019540/fp0100808-1_ncsrsixbrl.htm) over 2026, despite the growing controversy around autonomous weapons.
 
@@ -77,5 +88,7 @@ Bernard Prusak, a leading scholar of Catholic social thought and business ethics
 "I don't see a moral or material difference between a company like Palantir that's in the software space, and a company like Lockheed Martin, who's producing the bomb," he said.
 
 "Yes, there is a distinction to be drawn, whether that's a distinction that carries any moral weight. I tend to be skeptical," he added.
+
+<hr style={{ margin: '2.5rem 0' }} />
 
 *Originally published in the National Catholic Reporter.*
