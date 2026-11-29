@@ -7,8 +7,9 @@ interface Props {
 	figure: PlotlyFigure;
 	/** Accessible description of what the chart shows */
 	label: string;
-	/** Chart height in px (defaults to the figure's own height, else 500); the width always fills the column */
-	height?: number;
+	/** Chart height in px, or any CSS height such as 'min(80vh, 900px)' (defaults to the figure's own height,
+	    else 500); the width always fills the column */
+	height?: number | string;
 	/** Overrides the figure's own margins in px, e.g. { l: 10, r: 10 }; sides left out keep the figure's value */
 	margin?: { l?: number; r?: number; t?: number; b?: number };
 	/** Restyle the figure like the site's ECharts charts: site font and colours, and no Plotly title
@@ -52,6 +53,27 @@ function legendOffset(layout: Record<string, any>): number | undefined {
 	const legend = layout.legend;
 	return legend?.xref === 'container' && typeof legend.x === 'number' && layout.width ? legend.x * layout.width : undefined;
 }
+
+/** Text placed above or below the plot area as a fraction of the plot's height (paper y above 1 or below 0)
+    drifts away from the plot, or into the title, when the chart is drawn taller or shorter than in the notebook.
+    Returns each such position as a px distance from the plot's edge at the notebook's size, to keep it there. */
+type Pin = { path: string; offset: number; above: boolean };
+
+function outsidePins(layout: Record<string, any>): Pin[] {
+	if (!layout.height) return [];
+	const notebookPlotHeight = layout.height - (layout.margin?.t ?? 100) - (layout.margin?.b ?? 80);
+	const pin = (path: string, y: unknown, yref: unknown): Pin[] =>
+		typeof y === 'number' && (yref ?? 'paper') === 'paper' && (y > 1 || y < 0)
+			? [{ path, offset: (y > 1 ? y - 1 : y) * notebookPlotHeight, above: y > 1 }]
+			: [];
+	return [
+		...(layout.legend ? pin('legend.y', layout.legend.y, layout.legend.yref) : []),
+		...(layout.annotations ?? []).flatMap((a: Record<string, any>, i: number) => pin(`annotations[${i}].y`, a.y, a.yref)),
+	];
+}
+
+const pinnedY = (pins: Pin[], plotHeight: number) =>
+	Object.fromEntries(pins.map(({ path, offset, above }) => [path, (above ? 1 : 0) + offset / plotHeight]));
 
 /** Full-size title if it fits on the chart, otherwise shrunk until it does (e.g. a narrow offset figure);
     also keeps the legend the same distance from the left edge as in the notebook */
@@ -237,7 +259,7 @@ export default function PlotlyChart({ figure, label, height, margin, matchSite =
 		const el = ref.current;
 		if (!el) return;
 
-		let Plotly: { newPlot: Function; purge: Function } | undefined;
+		let Plotly: { newPlot: Function; purge: Function; relayout: Function } | undefined;
 		let cancelled = false;
 		let resizeObserver: ResizeObserver | undefined;
 
@@ -249,27 +271,42 @@ export default function PlotlyChart({ figure, label, height, margin, matchSite =
 			const { data, layout } = split;
 			// Drop any fixed size saved by the notebook, so the chart fills the column and the box below
 			const legendPx = siteFont ? legendOffset(layout) : undefined;
+			const pins = siteFont ? outsidePins(layout) : [];
 			const { width: _width, height: _height, ...sized } = layout;
 			if (legendPx !== undefined) sized.legend = { ...sized.legend, x: legendPx / el.clientWidth };
-			const finalLayout = margin ? { ...sized, margin: { ...sized.margin, ...margin } } : sized;
+			const withMargin = margin ? { ...sized, margin: { ...sized.margin, ...margin } } : sized;
+			const plotHeight = el.clientHeight - (withMargin.margin?.t ?? 100) - (withMargin.margin?.b ?? 80);
+			const finalLayout = withMargin;
+			// Start the pinned text where it will end up, so it doesn't jump after the first draw
+			if (pins.length && plotHeight > 0) {
+				const y = pinnedY(pins, plotHeight);
+				if ('legend.y' in y) finalLayout.legend = { ...finalLayout.legend, y: y['legend.y'] };
+				finalLayout.annotations = finalLayout.annotations?.map((a: Record<string, any>, i: number) =>
+					`annotations[${i}].y` in y ? { ...a, y: y[`annotations[${i}].y`] } : a
+				);
+			}
 			// Same config as the notebook's write_html output
 			Plotly!.newPlot(el, data, finalLayout, { responsive: true, displayModeBar: false }).then((gd: any) => {
-				const fit = menu
+				const layoutFit = menu
 					? () => placeInlineMenu(gd, Plotly, menu)
 					: siteFont
 						? () => fitTitle(gd, Plotly, siteTitleSize, legendPx)
 						: null;
-				if (!fit || cancelled) return;
+				if (!layoutFit || cancelled) return;
+				const fit = async () => {
+					if (pins.length) await Plotly.relayout(gd, pinnedY(pins, gd._fullLayout._size.h));
+					await layoutFit();
+				};
 				// One placement at a time, so a slower earlier one can't overwrite a newer one
 				let queue = Promise.resolve();
 				const place = () => (queue = queue.then(fit).catch(() => {}));
 				place();
-				// Re-measure when the column width changes, once Plotly's own resize (debounced 100ms) has redrawn
+				// Re-measure when the chart changes size, once Plotly's own resize (debounced 100ms) has redrawn
 				let timer: ReturnType<typeof setTimeout>;
-				let width = el.clientWidth;
+				let size = `${el.clientWidth}x${el.clientHeight}`;
 				resizeObserver = new ResizeObserver(() => {
-					if (el.clientWidth === width) return;
-					width = el.clientWidth;
+					if (`${el.clientWidth}x${el.clientHeight}` === size) return;
+					size = `${el.clientWidth}x${el.clientHeight}`;
 					clearTimeout(timer);
 					timer = setTimeout(place, 250);
 				});
@@ -300,5 +337,5 @@ export default function PlotlyChart({ figure, label, height, margin, matchSite =
 		};
 	}, []);
 
-	return <div ref={ref} role="img" aria-label={label} style={{ width: '100%', height: `${chartHeight}px` }} />;
+	return <div ref={ref} role="img" aria-label={label} style={{ width: '100%', height: typeof chartHeight === 'number' ? `${chartHeight}px` : chartHeight }} />;
 }

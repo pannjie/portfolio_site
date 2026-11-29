@@ -3,8 +3,16 @@ import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import PentagramGrid from '../../components/PentagramGrid.astro';
 import { SITE_TITLE } from '../../consts';
+import midtermsMap from '../../assets/interactive/midterms/house-map.png';
 
 const interactives = [
+	{
+		title: 'Nate Silver Outpredicts Kalshi For the Midterms',
+		label: 'Prediction markets',
+		description: 'Which forecast gave the eventual winner a higher chance, race by race.',
+		href: '/interactive/midterms/',
+		image: midtermsMap,
+	},
 	{
 		title: 'Lorem ipsum dolor sit amet',
 		description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.',

@@ -1,0 +1,46 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import PlotlyChart from '../../components/story/PlotlyChart.tsx';
+import senateMap from '../../data/midterms/senate_map.json';
+import { SITE_TITLE } from '../../consts';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`Who called the US midterms best? | ${SITE_TITLE}`}
+			description="Which forecast gave the eventual winner a higher chance in each race: Nate Silver, Polymarket or Kalshi."
+		/>
+	</head>
+	<body class="grid-page">
+		<Header />
+		<main>
+			<section class="interactive-map">
+				<PlotlyChart
+					client:visible
+					figure={senateMap}
+					siteFont
+					height="var(--map-height)"
+					label="Who had the most accurate predictions on the night before the US midterms, by race"
+				/>
+			</section>
+		</main>
+	</body>
+</html>
+
+<style>
+	/* The map fills the page width; its height follows the width (the US map is about 1.6 times as wide as it
+	   is tall, plus room for the title, legend and source line), but never more than the screen */
+	.interactive-map {
+		container-type: inline-size;
+		--map-height: min(calc(100svh - 6rem), calc(62cqw + 190px));
+	}
+
+	@media (max-width: 760px) {
+		.interactive-map {
+			--map-height: calc(62cqw + 260px);
+		}
+	}
+</style>
