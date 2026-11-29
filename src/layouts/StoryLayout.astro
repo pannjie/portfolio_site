@@ -25,12 +25,14 @@ interface Props {
 		hero?: string;
 		heroAlt?: string;
 		/** Optional looping video above the title instead of the image: a name in public/media/stories/
-		    with .webm and .mp4 versions. `hero` then becomes its poster frame. */
+		    with .webm and .mp4 versions. `hero` then becomes its poster frame, and sets the video's shape. */
 		heroVideo?: string;
+		/** Optional caption under the hero image or video, styled like the figure captions */
+		heroCaption?: string;
 	};
 }
 
-const { title, label, byline, pubDate, description, subtitle, hero, heroAlt = '', heroVideo } = Astro.props.frontmatter;
+const { title, label, byline, pubDate, description, subtitle, hero, heroAlt = '', heroVideo, heroCaption } = Astro.props.frontmatter;
 
 // Frontmatter can't import images, so look the hero up by its path
 const storyImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/stories/**/*.{jpg,jpeg,png,webp}', {
@@ -39,6 +41,8 @@ const storyImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/st
 const heroImage = hero ? storyImages[`/src/assets/stories/${hero}`]?.default : undefined;
 if (hero && !heroImage) throw new Error(`Story hero image not found: src/assets/stories/${hero}`);
 const heroPoster = heroVideo && heroImage ? await getImage({ src: heroImage, width: 1600, format: 'webp' }) : undefined;
+// The video box takes the poster's shape (16:9 if there is none), so a square or portrait clip isn't cropped
+const heroRatio = heroVideo && heroImage ? `${heroImage.width} / ${heroImage.height}` : undefined;
 ---
 
 <!doctype html>
@@ -53,17 +57,19 @@ const heroPoster = heroVideo && heroImage ? await getImage({ src: heroImage, wid
 			<article class="story">
 				{
 					heroVideo ? (
-						<div class="story-hero">
+						<figure class="story-hero story-hero--video" style={heroRatio && `--hero-ratio: ${heroRatio}`}>
 							<video class="story-hero-video" autoplay muted loop playsinline poster={heroPoster?.src} aria-label={heroAlt}>
 								<source src={withBase(`/media/stories/${heroVideo}.webm`)} type="video/webm" />
 								<source src={withBase(`/media/stories/${heroVideo}.mp4`)} type="video/mp4" />
 							</video>
-						</div>
+							{heroCaption && <figcaption>{heroCaption}</figcaption>}
+						</figure>
 					) : (
 						heroImage && (
-							<div class="story-hero">
+							<figure class="story-hero">
 								<StoryImage src={heroImage} alt={heroAlt} />
-							</div>
+								{heroCaption && <figcaption>{heroCaption}</figcaption>}
+							</figure>
 						)
 					)
 				}
@@ -98,12 +104,26 @@ const heroPoster = heroVideo && heroImage ? await getImage({ src: heroImage, wid
 		margin: 0 auto 3rem;
 	}
 
+	/* A tall clip is capped in height and centred, rather than filling the whole width; the box narrows
+	   with it, so the caption lines up with the video's edge */
+	.story-hero--video {
+		width: min(1100px, 100%, calc(min(80vh, 680px) * var(--hero-ratio, 16 / 9)));
+	}
+
 	.story-hero-video {
 		display: block;
 		width: 100%;
 		height: auto;
-		aspect-ratio: 16 / 9;
+		aspect-ratio: var(--hero-ratio, 16 / 9);
 		object-fit: cover;
+	}
+
+	/* Same as the figure captions (Figure.astro) */
+	.story-hero figcaption {
+		margin-top: 0.6rem;
+		color: rgb(var(--gray));
+		font-size: 0.85rem;
+		line-height: 1.4;
 	}
 
 	/* Same 720px reading column as the Bio/CV pages */
