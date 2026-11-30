@@ -1,62 +1,108 @@
 ---
 import Layout from '../layouts/BlogPost.astro';
+import StoryImage from '../components/story/StoryImage.astro';
+import { getImage } from 'astro:assets';
+import { withBase } from '../utils/withBase';
+import riceDrink from '../assets/bio/rice_drink.jpg';
+import tetris from '../assets/bio/Circus Road West 2.jpeg';
+import aic from '../assets/bio/AIC.jpg';
+import aicMuscles from '../assets/bio/AIC_muscles.jpg';
+import bettrPoster from '../assets/bio/bettr-poster.jpg';
+import mala from '../assets/bio/rice_mala.jpg';
+import election from '../assets/bio/rice_election.jpg';
+
+// BETTER.gif plays as a looping video (public/media/bio-bettr.*), much smaller than the 5MB GIF
+const bettrPosterImage = await getImage({ src: bettrPoster, width: 1280, format: 'webp' });
 ---
 
 <Layout
 	title="About Me"
 	label="Past Lives"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
+	pubDate={new Date('November 30 2026')}
 >
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+	<p>If you’ve read this far, you’re probably have questions about me beyond the cover letter spiel. So here’s my life story:</p>
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+	<p>I was born in China as the privileged child of middle-class technocrats, but I grew up in Singapore without any of the free perks.</p>
+	<p>After National Service, I studied at King’s College London where I graduated with a first in English Literature.</p>
+	<p>With no clear ambitions, I ended up working first in public relations, then as a freelance writer, before joining a new media startup during the whole Vice-Buzzfeed-Huffington-Gawker era,</p>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+	<figure class="bio-figure">
+		<StoryImage src={riceDrink} alt="PJ at a desk, drinking a glass of beer, one hand covering their eyes" crop={false} />
+	</figure>
+	<p>This is a picture of me from that era. I made about $2800 a month, but at least the beer was free.</p>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+	<figure class="bio-figure">
+		<StoryImage src={tetris} alt="PJ playing Tetris on an old monitor while another player stands behind, watching" crop={false} />
+	</figure>
+	<p>This is also me, at the National Tetris Championship. I am getting my ass handed to me while the actual National Champion watches with barely concealed disdain.</p>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
+	<figure class="bio-figure">
+		<StoryImage src={mala} alt="A chef in a restaurant kitchen tossing a wok over a burst of flame" crop={false} />
+	</figure>
+	<p>Feature writing about Mala Xiangguo—a spicy Sichuanese dish that took over the country’s tastebuds.</p>
+
+	<figure class="bio-figure">
+		<StoryImage src={election} alt="Three campaigners walking along a block of flats, knocking on doors" crop={false} />
+	</figure>
+	<p>Days and nights knocking on doors with a candidate during the elections</p>
+
+	<p>Around 2022, I could sense the algorithm changing. Platforms which once prioritised news as a source of growth were changing the locks on the door, leaving media partners high and dry. The era of liberal-minded text-based clickbait was replaced by a more nihilistic video-based brainrot.</p>
+
+	<p>My company navigated the transition, but I was tired. Writing, which I once enjoyed, had become an exercise in gaming the algorithm for engagement. Every day was a box-ticking exercise, trying to check the four or five issues which could reliably elicit a reaction. </p>
+
+	<p>I departed for the world of advertising, where I climbed the ladder of corporate pitches and industry awards.</p>
+
+	<figure class="bio-figure">
+		<StoryImage src={aic} alt="Stickers on a graffitied wall, reading REAL mental health support and If you feel it, it’s real" crop={false} />
+	</figure>
+	<figure class="bio-figure">
+		<StoryImage src={aicMuscles} alt="A smiling older man in a cap and vest, flexing his arms" crop={false} />
+	</figure>
+	<figure class="bio-figure">
+		<video autoplay muted loop playsinline poster={bettrPosterImage.src} aria-label="BETTR logo over shots of coffee being roasted, picked, poured and brewed">
+			<source src={withBase('/media/bio-bettr.webm')} type="video/webm" />
+			<source src={withBase('/media/bio-bettr.mp4')} type="video/mp4" />
+		</video>
+	</figure>
+
+	<p>I was shortlisted for a D&amp;AD and served as judge for brand writing. If you’re a journalist, you probably have no idea what this means. If you work in advertising, this requires no explanation.</p>
+
+	<p>After a couple of years of that, I moved back to London where I’ve picked up journalism again. My current obsessions are cryptocurrency, derivatives, prediction markets, property and any obscure financial instruments. However, my curiostiy is wide-ranging. Get in touch at <a href="mailto:pannjie@gmail.com">pannjie@gmail.com</a> with all of your showerthoughts and conspiracy theories. </p>
+	
 </Layout>
+
+<style>
+	.bio-figure {
+		margin: 2rem 0 1rem;
+	}
+
+	/* Same as the links in the stories (StoryLayout.astro) */
+	p a {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 0.06em;
+		text-underline-offset: 3px;
+	}
+
+	p a:hover {
+		background: #000;
+		color: #fff;
+		text-decoration: none;
+	}
+
+	.bio-figure video {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>
+
+<script>
+	// Respect reduced-motion settings: keep the video on its first frame
+	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		document.querySelectorAll<HTMLVideoElement>('.bio-figure video').forEach((video) => {
+			video.removeAttribute('autoplay');
+			video.pause();
+		});
+	}
+</script>
